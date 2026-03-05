@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  # CONTENEDOR 1: NUESTRA APLICACIÓN
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: artistsoul-app
+    container_name: artistsoul_app
+    restart: unless-stopped
+    ports:
+      - "8000:80"   # Mapeamos el puerto 8000 de tu PC al 80 del contenedor
+      - "5173:5173" # Puerto para Vite (React)
+    volumes:
+      - .:/var/www/html # Sincroniza tu código en tiempo real
+    depends_on:
+      - db
+    networks:
+      - artistsoul-network
+
+  # CONTENEDOR 2: LA BASE DE DATOS
+  db:
+    image: mysql:8.0
+    container_name: artistsoul_db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: laravel_tienda
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_PASSWORD: root
+    ports:
+      - "3306:3306"
+    volumes:
+      - db-data:/var/lib/mysql # Guarda los datos para que no se borren al apagar
+    networks:
+      - artistsoul-network
+
+networks:
+  artistsoul-network:
+    driver: bridge
+
+volumes:
+  db-data:
